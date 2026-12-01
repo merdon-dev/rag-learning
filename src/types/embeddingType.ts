@@ -21,10 +21,13 @@ export type Document = {
 
 export interface ScoredDocument {
   id: string;
-  text: string;
+  content: string;
   score: number;
 }
 
 export interface MMRScoredDocument extends ScoredDocument {
   embedding: number[];
+}
+export interface RetrieveDocument extends ScoredDocument {
+  embedding: string;
 }

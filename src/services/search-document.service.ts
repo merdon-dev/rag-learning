@@ -51,7 +51,7 @@ export async function searchDocuments(query: string) {
   const vector = `[${queryEmbedding.embedding.join(",")}]`;
 
   // Step 2: Retrieve candidates from PostgreSQL
-  const documents = await prisma.$queryRaw<RetrieveDocument[]>`
+  const documents: RetrieveDocument[] = await prisma.$queryRaw<RetrieveDocument[]>`
     SELECT
       id,
       content,
@@ -66,7 +66,7 @@ export async function searchDocuments(query: string) {
   // Step 3: Traditional Top-K retrieval
   const traditionalTopK = documents
     .slice(0, FINAL_LIMIT)
-    .map(({ id, content, score }) => ({
+    .map(({ id, content, score }: { id: string, content: string, score: number }) => ({
       id,
       content,
       score,
@@ -79,7 +79,7 @@ export async function searchDocuments(query: string) {
   }));
 
   // Step 5: Apply MMR reranking
-  const mmrResults = selectMMRDocuments(mmrDocuments, FINAL_LIMIT, 0.7);
+  const mmrResults = selectMMRDocuments(mmrDocuments, FINAL_LIMIT, 0.3);
 
   // Step 6: Traditional Top-K output
   console.log("\n========== TRADITIONAL TOP-5 ==========");

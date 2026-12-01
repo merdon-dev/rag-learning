@@ -1,0 +1,49 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: rag-learning-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-rag_learning}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-rag_learning}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: rag-learning:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-learning-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./src/config/env/.env.development
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/rag_learning?schema=public
+    volumes:
+      - ./src:/app/src
+      - /app/src/generated
+      - ./prisma:/app/prisma
+      - ./prisma7.config.ts:/app/prisma7.config.ts:ro
+    command:
+      - sh
+      - -c
+      - npx prisma generate --config prisma7.config.ts && npx prisma db push --config prisma7.config.ts && npx nodemon --legacy-watch --watch src --ext ts --exec tsx src/server.ts
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

@@ -9,7 +9,7 @@ async function main() {
 
   console.log(
     "Traditional document IDs:",
-    result.traditionalTopK.map((doc) => doc.id),
+    result.traditionalTopK.map(({ id }: { id: string }) => id),
   );
 
   console.log(

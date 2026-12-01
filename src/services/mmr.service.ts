@@ -1,27 +1,26 @@
-import type { MMRScoredDocument } from "../types/embeddingType.js";
 
 export const mockDocuments: MMRScoredDocument[] = [
   {
     id: "doc-1",
-    text: "How to reset your password",
+    content: "How to reset your password",
     score: 0.96,
     embedding: [0.9, 0.1, 0.2, 0.1],
   },
   {
     id: "doc-2",
-    text: "How to change your password",
+    content: "How to change your password",
     score: 0.94,
     embedding: [0.88, 0.15, 0.25, 0.1],
   },
   {
     id: "doc-3",
-    text: "How to recover forgotten login credentials",
+    content: "How to recover forgotten login credentials",
     score: 0.85,
     embedding: [0.2, 0.9, 0.1, 0.2],
   },
   {
     id: "doc-4",
-    text: "How to enable two-factor authentication",
+    content: "How to enable two-factor authentication",
     score: 0.8,
     embedding: [0.1, 0.2, 0.9, 0.1],
   },
@@ -347,12 +346,13 @@ export function cosineSimilarity(a: number[], b: number[]): number {
 export function selectMMRDocuments(
   documents: MMRScoredDocument[],
   topK: number,
-  lambda: number = 0.7,
+  lambda: number,
 ): MMRSelection[] {
   // Step 1: Validate inputs
   if (!Number.isInteger(topK) || topK <= 0) {
     throw new Error("Top K must be a positive integer");
   }
+  console.log({ lambda });
 
   if (!Number.isFinite(lambda) || lambda < 0 || lambda > 1) {
     throw new Error("Lambda must be between 0 and 1");
@@ -451,4 +451,4 @@ export function selectMMRDocuments(
   return selectedDocs;
 }
 
-var searchDocument = async function (query: string) {};
+var searchDocument = async function (query: string) { };

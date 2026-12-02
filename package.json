@@ -11,9 +11,13 @@
     "class": "tsx watch src/services/embedding.class.ts",
     "index": "tsx watch src/index.ts",
     "seed": "tsx watch src/config/seed.ts",
+    "seed:batch1": "tsx watch src/scripts/seed-postgres-batch-1.ts",
+    "seed:batch2": "tsx watch src/scripts/seed-transactions-batch-2.ts",
+    "seed:remainingbatch": "tsx watch src/scripts/seed-remaining-batches.ts",
     "mmr:index": "tsx watch src/mmr-index.ts",
     "mmr": "tsx watch src/services/mmr.service.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "precision": "tsx watch src/services/evaluation.service.ts"
   },
   "keywords": [],
   "author": "",

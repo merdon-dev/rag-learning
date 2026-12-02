@@ -38,6 +38,7 @@ services:
       - /app/src/generated
       - ./prisma:/app/prisma
       - ./prisma7.config.ts:/app/prisma7.config.ts:ro
+      - ./package.json:/app/package.json:ro
     command:
       - sh
       - -c

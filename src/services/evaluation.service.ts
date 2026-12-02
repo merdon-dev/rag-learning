@@ -53,3 +53,46 @@ export function recallAtK(
 }
 
 console.log(recallAtK(retrievedIds, relevant2, k));
+
+
+export function hitRateAtK(
+  retrievedIds: string[],
+  relevantIds: string[],
+  k: number,
+): number {
+
+  const topK = retrievedIds.slice(0, k);
+
+  const releventSet = new Set(relevantIds);
+
+  for (const relevant of topK) {
+    if (releventSet.has(relevant)) {
+      return 1
+    }
+  }
+  return 0
+}
+
+console.log("Hit Rate @ K", hitRateAtK(retrievedIds, relevant2, k));
+
+
+export function reciprocalRankAtK(
+  retrievedIds: string[],
+  relevantIds: string[],
+  k: number,
+): number {
+
+  const topK = retrievedIds.slice(0, k);
+
+  const releventSet = new Set(relevantIds);
+
+  for (const [index, relevant] of topK.entries()) {
+    if (releventSet.has(relevant)) {
+      return 1 / (index + 1)
+    }
+  }
+  return 0
+
+}
+
+console.log("Reciprocal Rank @ K", reciprocalRankAtK(retrievedIds, relevant2, k));

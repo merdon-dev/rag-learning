@@ -54,45 +54,94 @@ export function recallAtK(
 
 console.log(recallAtK(retrievedIds, relevant2, k));
 
-
 export function hitRateAtK(
   retrievedIds: string[],
   relevantIds: string[],
   k: number,
 ): number {
-
   const topK = retrievedIds.slice(0, k);
 
   const releventSet = new Set(relevantIds);
 
   for (const relevant of topK) {
     if (releventSet.has(relevant)) {
-      return 1
+      return 1;
     }
   }
-  return 0
+  return 0;
 }
 
 console.log("Hit Rate @ K", hitRateAtK(retrievedIds, relevant2, k));
-
 
 export function reciprocalRankAtK(
   retrievedIds: string[],
   relevantIds: string[],
   k: number,
 ): number {
-
   const topK = retrievedIds.slice(0, k);
 
   const releventSet = new Set(relevantIds);
 
   for (const [index, relevant] of topK.entries()) {
     if (releventSet.has(relevant)) {
-      return 1 / (index + 1)
+      return 1 / (index + 1);
     }
   }
-  return 0
-
+  return 0;
 }
 
-console.log("Reciprocal Rank @ K", reciprocalRankAtK(retrievedIds, relevant2, k));
+console.log(
+  "Reciprocal Rank @ K",
+  reciprocalRankAtK(retrievedIds, relevant2, k),
+);
+
+type EvaluationQuery = {
+  id: string;
+  query: string;
+  relevantDocumentIds: string[];
+};
+
+const evaluationQueries: EvaluationQuery[] = [
+  {
+    id: "eval-01",
+    query: "How do B-tree indexes work?",
+    relevantDocumentIds: ["pg-01", "pg-02"],
+  },
+  {
+    id: "eval-02",
+    query: "How does JWT authentication work?",
+    relevantDocumentIds: ["auth-01", "auth-08"],
+  },
+  {
+    id: "eval-03",
+    query: "What is MMR?",
+    relevantDocumentIds: ["rag-04"],
+  },
+];
+
+const retrievedResults = new Map<string, string[]>([
+  ["eval-01", ["pg-03", "pg-01", "pg-02", "api-01", "db-01"]],
+  ["eval-02", ["auth-01", "auth-02", "auth-08", "db-01", "pg-01"]],
+  ["eval-03", ["pg-01", "api-01", "rag-04", "rag-18", "db-01"]],
+]);
+
+export function meanReciprocalRank(
+  evaluationQueries: EvaluationQuery[],
+  retrievedResults: Map<string, string[]>,
+  k: number,
+) {
+  if (evaluationQueries.length === 0) return 0;
+
+  let totalRR = 0;
+
+  for (const query of evaluationQueries) {
+    const retrievedIds = retrievedResults.get(query.id) ?? [];
+
+    const rr = reciprocalRankAtK(retrievedIds, query.relevantDocumentIds, k);
+    totalRR += rr;
+  }
+
+  return totalRR / evaluationQueries.length;
+}
+
+console.log(meanReciprocalRank(evaluationQueries, retrievedResults, 5));

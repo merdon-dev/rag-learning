@@ -145,3 +145,23 @@ export function meanReciprocalRank(
 }
 
 console.log(meanReciprocalRank(evaluationQueries, retrievedResults, 5));
+
+
+var meanReciprocalRank2 = function (evaluationQueries: EvaluationQuery[],
+  retrievedResults: Map<string, string[]>,
+  k: number,) {
+
+  let totalRR = 0
+
+  for (const query of evaluationQueries) {
+    const retrievedIds = retrievedResults.get(query.id) ?? []
+
+    const RR = reciprocalRankAtK(retrievedIds, query.relevantDocumentIds, k)
+
+    totalRR += RR
+  }
+
+  return totalRR / evaluationQueries.length
+
+}
+console.log(meanReciprocalRank2(evaluationQueries, retrievedResults, 5));

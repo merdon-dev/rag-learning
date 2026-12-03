@@ -17,7 +17,8 @@
     "mmr:index": "tsx watch src/mmr-index.ts",
     "mmr": "tsx watch src/services/mmr.service.ts",
     "build": "tsc",
-    "precision": "tsx watch src/services/evaluation.service.ts"
+    "precision": "tsx watch src/services/evaluation.service.ts",
+    "runner": "tsx watch src/services/evaluation-runner.service.ts"
   },
   "keywords": [],
   "author": "",

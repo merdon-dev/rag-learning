@@ -31,3 +31,9 @@ export interface MMRScoredDocument extends ScoredDocument {
 export interface RetrieveDocument extends ScoredDocument {
   embedding: string;
 }
+
+
+export interface RetrievalResult {
+  queryId: string;
+  retrievedDocumentIds: string[];
+}

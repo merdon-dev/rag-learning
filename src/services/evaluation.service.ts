@@ -36,7 +36,7 @@ const relevant2 = ["pg-01", "pg-02", "pg-04", "pg-05"];
 
 const k = 3;
 
-console.log(precisionAtK(retrievedIds, relevant2, k));
+// console.log(precisionAtK(retrievedIds, relevant2, k));
 
 export function recallAtK(
   retrievedIds: string[],
@@ -52,7 +52,7 @@ export function recallAtK(
   return releventCount / relevant.length;
 }
 
-console.log(recallAtK(retrievedIds, relevant2, k));
+// console.log(recallAtK(retrievedIds, relevant2, k));
 
 export function hitRateAtK(
   retrievedIds: string[],
@@ -71,7 +71,7 @@ export function hitRateAtK(
   return 0;
 }
 
-console.log("Hit Rate @ K", hitRateAtK(retrievedIds, relevant2, k));
+// console.log("Hit Rate @ K", hitRateAtK(retrievedIds, relevant2, k));
 
 export function reciprocalRankAtK(
   retrievedIds: string[],
@@ -90,10 +90,10 @@ export function reciprocalRankAtK(
   return 0;
 }
 
-console.log(
-  "Reciprocal Rank @ K",
-  reciprocalRankAtK(retrievedIds, relevant2, k),
-);
+// console.log(
+//   "Reciprocal Rank @ K",
+//   reciprocalRankAtK(retrievedIds, relevant2, k),
+// );
 
 type EvaluationQuery = {
   id: string;
@@ -144,24 +144,23 @@ export function meanReciprocalRank(
   return totalRR / evaluationQueries.length;
 }
 
-console.log(meanReciprocalRank(evaluationQueries, retrievedResults, 5));
+// console.log(meanReciprocalRank(evaluationQueries, retrievedResults, 5));
 
-
-var meanReciprocalRank2 = function (evaluationQueries: EvaluationQuery[],
+var meanReciprocalRank2 = function (
+  evaluationQueries: EvaluationQuery[],
   retrievedResults: Map<string, string[]>,
-  k: number,) {
-
-  let totalRR = 0
+  k: number,
+) {
+  let totalRR = 0;
 
   for (const query of evaluationQueries) {
-    const retrievedIds = retrievedResults.get(query.id) ?? []
+    const retrievedIds = retrievedResults.get(query.id) ?? [];
 
-    const RR = reciprocalRankAtK(retrievedIds, query.relevantDocumentIds, k)
+    const RR = reciprocalRankAtK(retrievedIds, query.relevantDocumentIds, k);
 
-    totalRR += RR
+    totalRR += RR;
   }
 
-  return totalRR / evaluationQueries.length
-
-}
-console.log(meanReciprocalRank2(evaluationQueries, retrievedResults, 5));
+  return totalRR / evaluationQueries.length;
+};
+// console.log(meanReciprocalRank2(evaluationQueries, retrievedResults, 5));

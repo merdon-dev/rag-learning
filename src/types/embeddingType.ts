@@ -32,8 +32,15 @@ export interface RetrieveDocument extends ScoredDocument {
   embedding: string;
 }
 
-
 export interface RetrievalResult {
   queryId: string;
   retrievedDocumentIds: string[];
+}
+
+export interface StrategyType {
+  strategy: string;
+  precisionAtK: number;
+  recallAtK: number;
+  hitRateAtK: number;
+  mrr?: number;
 }

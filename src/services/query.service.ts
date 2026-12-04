@@ -5,6 +5,7 @@ import {
   EMBEDDING_DIMENSIONS,
   generateAIEmbedding,
 } from "./embedding.service.js";
+import { getQueryEmbedding } from "./query-embedding-cache.js";
 
 export async function queryDocuments(
   query: string,
@@ -23,20 +24,23 @@ export async function queryDocuments(
     throw new Error("Threshold must be between -1 and 1");
   }
 
-  const queryEmbedding = await generateAIEmbedding(query, RETRIEVAL_QUERY);
+  // 1. Get cached embedding
+  const embedding = await getQueryEmbedding(query);
 
-  const embedding = queryEmbedding.embedding;
-
+  // 2. Validate dimensions
   if (embedding.length !== EMBEDDING_DIMENSIONS) {
     throw new Error(`Expected ${EMBEDDING_DIMENSIONS}-dimensional embedding`);
   }
 
+  // 3. Validate embedding values
   if (!embedding.every(Number.isFinite)) {
     throw new Error("Embedding values must be finite numbers");
   }
 
+  // 4. Convert to pgvector format
   const vector = `[${embedding.join(",")}]`;
 
+  // 5. Execute vector similarity search
   return prisma.$queryRaw<DocumentWithSimilarity[]>`
     SELECT
       id,

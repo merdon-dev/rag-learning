@@ -9,7 +9,7 @@ import type { RetrieveDocument } from "../types/embeddingType.js";
 import { generateAIEmbedding } from "./embedding.service.js";
 import { selectMMRDocuments } from "./mmr.service.js";
 
-function parseEmbedding(embedding: string): number[] {
+export function parseEmbedding(embedding: string): number[] {
   const parsed: unknown = JSON.parse(embedding);
 
   if (
@@ -51,7 +51,9 @@ export async function searchDocuments(query: string) {
   const vector = `[${queryEmbedding.embedding.join(",")}]`;
 
   // Step 2: Retrieve candidates from PostgreSQL
-  const documents: RetrieveDocument[] = await prisma.$queryRaw<RetrieveDocument[]>`
+  const documents: RetrieveDocument[] = await prisma.$queryRaw<
+    RetrieveDocument[]
+  >`
     SELECT
       id,
       content,
@@ -66,11 +68,21 @@ export async function searchDocuments(query: string) {
   // Step 3: Traditional Top-K retrieval
   const traditionalTopK = documents
     .slice(0, FINAL_LIMIT)
-    .map(({ id, content, score }: { id: string, content: string, score: number }) => ({
-      id,
-      content,
-      score,
-    }));
+    .map(
+      ({
+        id,
+        content,
+        score,
+      }: {
+        id: string;
+        content: string;
+        score: number;
+      }) => ({
+        id,
+        content,
+        score,
+      }),
+    );
 
   // Step 4: Parse embeddings for MMR
   const mmrDocuments = documents.map((doc) => ({

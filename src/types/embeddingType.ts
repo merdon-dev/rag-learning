@@ -42,5 +42,6 @@ export interface StrategyType {
   precisionAtK: number;
   recallAtK: number;
   hitRateAtK: number;
-  mrr?: number;
+  mrr: number;
+  ILD: number
 }

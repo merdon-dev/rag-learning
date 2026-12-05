@@ -211,7 +211,7 @@ function semanticSearch(
     const similarity = cosineSimilarity(queryEmbedding, item.embedding);
     scoredDocuments.push({
       id: item.id,
-      text: item.text,
+      content: item.text,
       score: similarity,
     });
   }
@@ -238,7 +238,7 @@ function retrieveTopK(
     const chunk: ScoredDocument = {
       id: doc.id,
       score: similarity,
-      text: doc.text,
+      content: doc.text,
     };
 
     if (heap.getSize() < topK) {

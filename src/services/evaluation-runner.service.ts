@@ -5,11 +5,13 @@ import {
   type EvaluationQuery,
 } from "../data/rag-evaluation-dataset.js";
 import type {
+  ArrayEmbeddingsType,
   DocumentWithSimilarity,
   MMRScoredDocument,
   RetrievalResult,
   RetrieveDocument,
 } from "../types/embeddingType.js";
+import { intraListDiversity } from "./evaluation.service.js";
 import { cosineSimilarity } from "./mmr.service.js";
 import { getQueryEmbedding } from "./query-embedding-cache.js";
 import { queryDocuments } from "./query.service.js";
@@ -27,7 +29,6 @@ export async function runEvaluation(
       5,
       0,
     );
-    console.log({ traditionalTopKqueryDocuments });
 
     const returnTypeRetrived: RetrievalResult = {
       queryId: query.id,
@@ -43,8 +44,6 @@ export async function runEvaluation(
 
   return results;
 }
-
-export const traditionalResults = await runEvaluation(ragEvaluationDataset);
 
 // console.log(traditionalResults);
 
@@ -204,6 +203,38 @@ export async function runMMREvaluation(
 
   return results;
 }
+
+var getQueryEmbeddings = async function (
+  docIds: string[],
+): Promise<ArrayEmbeddingsType[]> {
+  const embedding = await prisma.$queryRaw<ArrayEmbeddingsType[]>`
+  
+  SELECT 
+  embedding::vector AS embedding
+  FROM documents 
+  WHERE id=ANY(${docIds}::text[])
+  `;
+
+  return embedding;
+};
+
+export async function calculateILD(retrievedIds: string[]): Promise<number> {
+  if (retrievedIds.length < 2) return 0;
+
+  const embeddings = await getQueryEmbeddings(retrievedIds);
+
+  const embeddingArray = embeddings.map((embed) =>
+    parseEmbedding(embed.embedding),
+  );
+
+  return intraListDiversity(embeddingArray);
+}
+
+// const res 1= await calculateILD(["rag-01", "rag-02", "rag-05", "rag-07"]);
+
+// Strategies
+
+export const traditionalResults = await runEvaluation(ragEvaluationDataset);
 
 export const mmrResults09 = await runMMREvaluation(
   ragEvaluationDataset,

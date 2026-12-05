@@ -4,8 +4,8 @@ import {
 } from "../data/rag-evaluation-dataset.js";
 
 import type { RetrievalResult, StrategyType } from "../types/embeddingType.js";
-
 import {
+  calculateILD,
   mmrResults03,
   mmrResults05,
   mmrResults07,
@@ -19,13 +19,12 @@ import {
   recallAtK,
   reciprocalRankAtK,
 } from "./evaluation.service.js";
-import { cosineSimilarity } from "./mmr.service.js";
 
-export function compareRetrievalStrategies(
+export async function compareRetrievalStrategies(
   evaluationQueries: EvaluationQuery[],
   strategyResults: Map<string, RetrievalResult[]>,
   k: number,
-): StrategyType[] {
+): Promise<StrategyType[]> {
   if (evaluationQueries.length === 0) {
     return [];
   }
@@ -38,7 +37,7 @@ export function compareRetrievalStrategies(
 
   // Step 1: Iterate through each strategy
   for (const [strategyName, retrievalResults] of strategyResults) {
-    // Step 2: Create lookup Map using queryId
+    // Step 2: Create lookup Map
     const resultsMap = new Map(
       retrievalResults.map((item) => [item.queryId, item.retrievedDocumentIds]),
     );
@@ -47,11 +46,13 @@ export function compareRetrievalStrategies(
     let totalRecall = 0;
     let totalHitRate = 0;
     let totalRR = 0;
-    let totalILD: number = 0
+    let totalILD = 0;
 
     // Step 3: Evaluate every query
     for (const query of evaluationQueries) {
       const retrievedIds = resultsMap.get(query.id) ?? [];
+
+      const topKIds = retrievedIds.slice(0, k);
 
       totalPrecision += precisionAtK(
         retrievedIds,
@@ -65,10 +66,11 @@ export function compareRetrievalStrategies(
 
       totalRR += reciprocalRankAtK(retrievedIds, query.relevantDocumentIds, k);
 
-
+      // Step 4: Calculate ILD for current query
+      totalILD += await calculateILD(topKIds);
     }
 
-    // Step 4: Calculate averages
+    // Step 5: Calculate average metrics
     const queryCount = evaluationQueries.length;
 
     result.push({
@@ -77,6 +79,7 @@ export function compareRetrievalStrategies(
       recallAtK: totalRecall / queryCount,
       hitRateAtK: totalHitRate / queryCount,
       mrr: totalRR / queryCount,
+      ILD: totalILD / queryCount,
     });
   }
 
@@ -86,32 +89,18 @@ export function compareRetrievalStrategies(
 // Step 5: Prepare all strategies
 // const straS
 
+const strategyResults = new Map<string, RetrievalResult[]>([
+  ["traditional", traditionalResults],
+  ["mmr-0.9", mmrResults09],
+  ["mmr-0.7", mmrResults07],
+  ["mmr-0.5", mmrResults05],
+  ["mmr-0.3", mmrResults03],
+]);
 
-export function intraListDiversity(
-  embeddings: number[][],
-): number {
-  // Your implementation
-  if (embeddings.length < 2) return 0;
+const comparison = await compareRetrievalStrategies(
+  ragEvaluationDataset,
+  strategyResults,
+  5,
+);
 
-  let cosineDistance: number = 0
-
-  for (let i = 0; i < embeddings.length; i++) {
-    for (let j = i + 1; j < embeddings.length; j++) {
-      const similarity = cosineSimilarity(embeddings[i], embeddings[j])
-      cosineDistance += 1 - similarity
-    }
-  }
-
-  const k = embeddings.length * (embeddings.length - 1) / 2
-
-  return cosineDistance / k
-
-}
-
-const embeddings: number[][] = [
-  [1, 0],
-  [0.9, 0.1],
-  [0, 1],
-];
-
-console.log(intraListDiversity(embeddings));
+console.table(comparison);

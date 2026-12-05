@@ -43,5 +43,9 @@ export interface StrategyType {
   recallAtK: number;
   hitRateAtK: number;
   mrr: number;
-  ILD: number
+  ILD: number;
+}
+
+export interface ArrayEmbeddingsType {
+  embedding: string;
 }

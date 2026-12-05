@@ -1,3 +1,5 @@
+import { cosineSimilarity } from "./mmr.service.js";
+
 export function precisionAtK(
   retrievedIds: string[],
   relevantIds: string[],
@@ -164,3 +166,29 @@ var meanReciprocalRank2 = function (
   return totalRR / evaluationQueries.length;
 };
 // console.log(meanReciprocalRank2(evaluationQueries, retrievedResults, 5));
+
+export function intraListDiversity(embeddings: number[][]): number {
+  // Your implementation
+  if (embeddings.length < 2) return 0;
+
+  let cosineDistance: number = 0;
+
+  for (let i = 0; i < embeddings.length; i++) {
+    for (let j = i + 1; j < embeddings.length; j++) {
+      const similarity = cosineSimilarity(embeddings[i], embeddings[j]);
+      cosineDistance += 1 - similarity;
+    }
+  }
+
+  const k = (embeddings.length * (embeddings.length - 1)) / 2;
+
+  return cosineDistance / k;
+}
+
+// const embeddings: number[][] = [
+//   [1, 0],
+//   [0.9, 0.1],
+//   [0, 1],
+// ];
+
+// console.log(intraListDiversity(embeddings));

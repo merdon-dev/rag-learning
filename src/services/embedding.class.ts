@@ -133,7 +133,7 @@ export class MinHeap {
 const heap = new MinHeap();
 
 [10, 5, 20, 3, 15].forEach((value) => {
-  heap.insert({ id: "1", score: value, text: "" });
+  heap.insert({ id: "1", score: value, content: "" });
 });
 
 console.log(heap.getHeap());
